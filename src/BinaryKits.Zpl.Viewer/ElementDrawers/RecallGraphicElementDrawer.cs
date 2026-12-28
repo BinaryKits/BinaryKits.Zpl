@@ -3,6 +3,8 @@ using BinaryKits.Zpl.Label.Elements;
 
 using SkiaSharp;
 
+using System;
+
 namespace BinaryKits.Zpl.Viewer.ElementDrawers
 {
     /// <summary>
@@ -38,19 +40,22 @@ namespace BinaryKits.Zpl.Viewer.ElementDrawers
                 }
 
                 SKBitmap bitmap = SKBitmap.Decode(imageData);
+                float width = bitmap.Width * Math.Max(1, recallGraphic.MagnificationFactorX);
+                float height = bitmap.Height * Math.Max(1, recallGraphic.MagnificationFactorY);
+
                 if (recallGraphic.FieldTypeset != null)
                 {
-                    y -= bitmap.Height;
+                    y -= height;
                     if (y < 0)
                     {
                         y = 0;
                     }
                 }
 
-                this.skCanvas.DrawBitmap(bitmap, x, y);
+                using SKImage image = SKImage.FromBitmap(bitmap);
+                SKSamplingOptions sampling = new(SKFilterMode.Nearest);
+                this.skCanvas.DrawImage(image, SKRect.Create(x, y, width, height), sampling);
 
-                float width = bitmap.Width;
-                float height = bitmap.Height;
                 return this.CalculateNextDefaultPosition(x, y, width, height, recallGraphic.FieldOrigin != null, FieldOrientation.Normal, currentPosition);
             }
 
